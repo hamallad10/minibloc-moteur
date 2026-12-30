@@ -1,0 +1,22 @@
+name: Compiler l'editeur web
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: 4.8-stable
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.12
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install scons
+      - run: scons platform=web target=editor -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editeur-web
+          path: bin/*.zip
