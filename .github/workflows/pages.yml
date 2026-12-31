@@ -1,0 +1,24 @@
+name: Mettre en ligne
+on: workflow_dispatch
+permissions:
+  actions: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          ID=$(gh run list -R $GITHUB_REPOSITORY -w build.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download $ID -R $GITHUB_REPOSITORY -n editeur-web
+          unzip godot.web.editor.wasm32.zip -d site
+          cp site/godot.editor.html site/index.html
+          curl -fL https://raw.githubusercontent.com/godotengine/godot/4.8-stable/LICENSE.txt -o site/LICENSE.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
